@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f3">
+<title>Cut Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cut Planner">
+<style>
+:root{
+  --bg:#f5f5f3; --surface:#ffffff; --surface-2:#fbfbfa;
+  --border:#e6e4df; --border-strong:#d8d5cf;
+  --text:#22201c; --muted:#6f6c65;
+  --accent:#c0492b; --accent-weak:rgba(192,73,43,.09);
+  --good:#5f7048; --good-weak:rgba(95,112,72,.10);
+  --warn:#c98a2b;
+  --shadow:0 1px 2px rgba(30,26,20,.04),0 1px 3px rgba(30,26,20,.05);
+  --radius:14px;
+}
+html.dark{
+  --bg:#191816; --surface:#242320; --surface-2:#1f1e1c;
+  --border:#33312d; --border-strong:#403d38;
+  --text:#f0efec; --muted:#a5a29b;
+  --accent:#e0673f; --accent-weak:rgba(224,103,63,.13);
+  --good:#8a9a6f; --good-weak:rgba(138,154,111,.13);
+  --warn:#d9a23f;
+  --shadow:0 1px 2px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Karla',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;padding-bottom:64px;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px;}
+.tnum{font-variant-numeric:tabular-nums;}
+
+/* HEADER */
+header{padding:26px 0 18px;}
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+header h1{font-size:26px;font-weight:700;letter-spacing:-.02em;}
+header .sub{margin-top:5px;font-size:14.5px;color:var(--muted);max-width:56ch;}
+.theme-btn{flex:none;width:40px;height:40px;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);cursor:pointer;font-size:17px;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;transition:.15s;}
+.theme-btn:hover{border-color:var(--border-strong);}
+
+/* TABS */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;padding:10px 0;margin-bottom:20px;
+  background:var(--bg);}
+.seg{display:flex;gap:4px;width:100%;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:13px;padding:4px;box-shadow:var(--shadow);}
+.tab{flex:1;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:.01em;
+  padding:10px 6px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+  cursor:pointer;text-align:center;transition:.15s;}
+.tab.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow);}
+
+.view{display:none;} .view.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* SECTION LABELS */
+.sec-label{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);margin:22px 2px 12px;}
+.sec-label:first-child{margin-top:4px;}
+
+/* CARD + FORM */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.01em;}
+.field .hint{font-size:11.5px;color:var(--muted);font-weight:400;font-style:italic;}
+input[type=text],input[type=number]{font-family:inherit;font-size:16px;color:var(--text);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;width:100%;
+  transition:.15s;}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak);}
+input::placeholder{color:var(--muted);opacity:.7;}
+
+/* PARTS */
+.part-row{display:grid;grid-template-columns:1.4fr .85fr .85fr .6fr auto auto;gap:9px;align-items:end;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow);}
+.part-row .field label{font-size:11px;}
+.gwrap{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.gwrap label{font-size:11px;font-weight:700;color:var(--muted);}
+.gbtn{width:46px;height:42px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);
+  cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.15s;}
+.gbtn.on{background:var(--good-weak);border-color:var(--good);color:var(--good);}
+.del{width:42px;height:42px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);
+  cursor:pointer;color:var(--accent);font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.del:hover{background:var(--accent-weak);border-color:var(--accent);}
+.addbtn{font-family:inherit;font-weight:700;font-size:13.5px;padding:13px;width:100%;
+  border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--accent);
+  cursor:pointer;box-shadow:var(--shadow);transition:.15s;}
+.addbtn:hover{border-color:var(--accent);background:var(--accent-weak);}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5;}
+.submitbtn{font-family:inherit;font-weight:700;font-size:15.5px;letter-spacing:.01em;padding:15px;width:100%;
+  border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer;margin-top:16px;
+  box-shadow:var(--shadow);transition:.15s;}
+.submitbtn:hover{filter:brightness(1.06);}
+.submitbtn:active{transform:translateY(1px);}
+
+/* MODE TOGGLE */
+.mode-seg{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:15px;padding:5px;margin-bottom:20px;box-shadow:var(--shadow);}
+.mtab{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;
+  font-family:inherit;font-weight:700;font-size:14px;letter-spacing:.005em;
+  padding:14px 10px;border:0;border-radius:11px;background:transparent;color:var(--muted);
+  cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,color .18s,box-shadow .18s;}
+.mtab svg{width:18px;height:18px;flex:none;opacity:.8;transition:opacity .18s;}
+.mtab:hover{color:var(--text);background:var(--surface);}
+.mtab.active{background:var(--accent);color:#fff;box-shadow:0 3px 10px -2px rgba(192,73,43,.5);}
+.mtab.active:hover{background:var(--accent);color:#fff;}
+.mtab.active svg{opacity:1;}
+html.dark .mtab.active{box-shadow:0 3px 10px -2px rgba(224,103,63,.55);}
+
+/* MATERIAL CHECKS */
+.field-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:9px;}
+.checks{display:flex;flex-direction:column;gap:8px;}
+.chk{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:12px 13px;transition:.15s;}
+.chk:hover{border-color:var(--border-strong);}
+.chk input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex:none;}
+
+/* RECOMMENDATION CARDS */
+.rec-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:17px;
+  margin-bottom:11px;box-shadow:var(--shadow);position:relative;transition:.15s;}
+.rec-card.best{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent),var(--shadow);}
+.rec-badge{position:absolute;top:-10px;left:15px;background:var(--accent);color:#fff;font-size:10.5px;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:7px;box-shadow:var(--shadow);}
+.rec-name{font-size:16px;font-weight:700;margin-bottom:3px;line-height:1.25;}
+.rec-sub{font-size:12.5px;color:var(--muted);}
+.rec-stats{display:flex;gap:20px;margin-top:13px;flex-wrap:wrap;}
+.rec-stat{font-size:11.5px;color:var(--muted);letter-spacing:.02em;}
+.rec-stat b{display:block;font-size:19px;color:var(--text);font-weight:700;line-height:1.1;margin-bottom:1px;}
+.rec-use{margin-top:13px;width:100%;font-family:inherit;font-weight:700;font-size:14px;padding:12px;
+  border:1px solid var(--accent);border-radius:11px;background:var(--accent-weak);color:var(--accent);cursor:pointer;transition:.15s;}
+.rec-use:hover{background:var(--accent);color:#fff;}
+.rec-empty{background:var(--surface);border:1px dashed var(--border-strong);border-radius:12px;
+  padding:20px;text-align:center;color:var(--muted);font-size:13.5px;font-style:italic;}
+
+/* CHECKLISTS */
+.checklist-head{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;}
+.checkrow{display:flex;align-items:center;gap:11px;padding:12px 13px;border:1px solid var(--border);
+  border-radius:11px;background:var(--surface);margin-bottom:8px;cursor:pointer;font-size:14.5px;
+  box-shadow:var(--shadow);transition:.15s;}
+.checkrow:hover{border-color:var(--border-strong);}
+.checkrow input{width:20px;height:20px;accent-color:var(--good);cursor:pointer;flex:none;}
+.checkrow .crow-name{font-weight:500;}
+.checkrow .crow-dim{color:var(--muted);font-weight:400;font-size:13px;}
+.checkrow.done{opacity:.6;background:var(--good-weak);border-color:transparent;}
+.checkrow.done .crow-name{text-decoration:line-through;}
+.letbadge.sm{width:23px;height:23px;font-size:12.5px;border-radius:6px;}
+
+/* BUY */
+.buy-big{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 24px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow);}
+.buy-big .cap{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.buy-big .big{font-size:clamp(70px,20vw,104px);font-weight:700;line-height:.92;color:var(--accent);margin:4px 0;letter-spacing:-.03em;}
+.buy-big .bigsub{font-size:15.5px;color:var(--text);}
+.buyline{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 17px;
+  font-size:16px;margin-bottom:14px;box-shadow:var(--shadow);border-left:4px solid var(--accent);}
+.buyline b{font-weight:700;}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:14px;}
+.statbox{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow);}
+.statbox .l{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+.statbox .n{font-size:28px;font-weight:700;margin-top:5px;line-height:1;letter-spacing:-.01em;}
+.statbox .u{font-size:13px;color:var(--muted);font-weight:400;}
+.statbox.accent .n{color:var(--accent);} .statbox.good .n{color:var(--good);} .statbox.warn .n{color:var(--warn);}
+.warn-card{background:var(--accent-weak);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:14px;}
+.warn-card b{color:var(--accent);text-transform:uppercase;font-size:11px;letter-spacing:.08em;display:block;margin-bottom:5px;}
+
+/* CUT */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.legchip{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px;box-shadow:var(--shadow);}
+.legchip .sw{width:13px;height:13px;border-radius:3px;}
+.legchip .letbadge{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:700;font-size:12px;flex:none;}
+.board-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;flex-wrap:wrap;gap:5px;}
+.board-head h3{font-size:17px;font-weight:700;}
+.board-head .meta{font-size:12.5px;color:var(--muted);}
+.svg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:var(--surface-2);padding:8px;border:1px solid var(--border);}
+svg{display:block;}
+.grain-key{font-size:12px;color:var(--muted);margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;}
+.offcut-note{font-size:12.5px;color:var(--text);margin-top:11px;background:var(--good-weak);border-radius:9px;padding:9px 12px;}
+.offcut-note b{color:var(--good);text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;}
+
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-style:italic;}
+footer{margin-top:34px;text-align:center;font-size:11.5px;color:var(--muted);padding:0 18px;}
+
+@media(max-width:560px){
+  .part-row{grid-template-columns:1fr 1fr;gap:11px;}
+  .part-row .p-label{grid-column:1 / -1;}
+  .part-row .gwrap{grid-column:1;align-items:flex-start;}
+  .part-row .del{grid-column:2;justify-self:end;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="head-row">
+      <div>
+        <h1>Cut Planner</h1>
+        <p class="sub">Enter your parts and stock. Get a buy list for the counter and a labeled cut map with grain direction for the shop.</p>
+      </div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle light / dark" aria-label="Toggle theme">☾</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="seg">
+      <button class="tab active" data-view="setup" onclick="switchView('setup')">Setup</button>
+      <button class="tab" data-view="buy" onclick="switchView('buy')">Buy List</button>
+      <button class="tab" data-view="cut" onclick="switchView('cut')">Cut Map</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- SETUP -->
+    <section class="view active" id="view-setup">
+      <div class="mode-seg">
+        <button class="mtab active" id="mode-pick" onclick="setMode('pick')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v3M15 8v3M19 8v3"/></svg>
+          <span>I know my board</span>
+        </button>
+        <button class="mtab" id="mode-rec" onclick="setMode('recommend')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>
+          <span>Recommend a board</span>
+        </button>
+      </div>
+
+      <div class="sec-label" id="stockLabel">The board you'll buy</div>
+      <div class="card">
+        <div class="field-grid" id="stockDims">
+          <div class="field"><label>Board length (in)</label><input class="tnum" type="number" id="stockLen" value="96" step="0.25" oninput="recompute()"></div>
+          <div class="field"><label>Board width (in)</label><input class="tnum" type="number" id="stockWid" value="11.25" step="0.25" oninput="recompute()"></div>
+        </div>
+        <div class="field-grid" style="margin-top:12px;">
+          <div class="field"><label>Thickness (in)</label><input class="tnum" type="number" id="stockThk" value="0.75" step="0.125" oninput="recompute()"><span class="hint" id="thkHint" style="display:none;">picks which stock I search</span></div>
+          <div class="field"><label>Blade kerf (in)</label><input class="tnum" type="number" id="kerf" value="0.125" step="0.0625" oninput="recompute()"><span class="hint">gap the saw eats</span></div>
+        </div>
+        <div class="field-grid" style="margin-top:12px;">
+          <div class="field" id="priceBoardField"><label>Price per board ($)</label><input class="tnum" type="number" id="priceBoard" step="0.01" placeholder="optional" oninput="recompute()"></div>
+          <div class="field"><label>Price per board foot ($)</label><input class="tnum" type="number" id="priceBf" step="0.01" placeholder="optional" oninput="recompute()"><span class="hint">used to estimate cost</span></div>
+        </div>
+        <div id="recOptions" style="display:none;margin-top:14px;">
+          <label class="field-label">Material to consider</label>
+          <div class="checks">
+            <label class="chk"><input type="checkbox" class="famChk" value="soft" checked><span>Softwood / common boards</span></label>
+            <label class="chk"><input type="checkbox" class="famChk" value="hard" checked><span>Hardwood boards</span></label>
+            <label class="chk"><input type="checkbox" class="famChk" value="ply" checked><span>Plywood / project panels</span></label>
+          </div>
+          <p class="note" style="margin-top:10px;">Thickness above decides which stock I search — 3/4 in matches 1× boards and 3/4 in panels; 1/4 and 1/2 in match the thinner craft boards and panels. Sizes are the dressed/actual dimensions carried at Home Depot and Lowe's. Confirm the exact board in store.</p>
+        </div>
+      </div>
+
+      <div class="sec-label">Your parts</div>
+      <div id="partsList"></div>
+      <button class="addbtn" onclick="addPart()">+ Add a part</button>
+      <p class="note">Length runs with the grain. Lock the grain (🔒) when a piece needs grain a specific way — matched coasters, a tray bottom, anything with visible figure. Unlock (↻) to let it rotate for tighter packing.</p>
+
+      <button class="submitbtn" id="submitBtn" onclick="onSubmit()">Calculate cuts</button>
+
+      <div id="recResults" style="margin-top:18px;"></div>
+      <div id="setupPreview" style="margin-top:20px;"></div>
+    </section>
+
+    <!-- BUY -->
+    <section class="view" id="view-buy"></section>
+    <!-- CUT -->
+    <section class="view" id="view-cut"></section>
+  </main>
+
+  <footer>Cut Planner · yields are a starting point — eyeball grain matching across a set yourself.</footer>
+</div>
+
+<script>
+// ---------- state ----------
+let parts = [
+  { label:'Coaster', length:4, width:4, qty:4, grainLock:true },
+  { label:'Tray bottom', length:12, width:9, qty:1, grainLock:true },
+];
+
+// ---------- theme (default light) ----------
+function applyTheme(dark){
+  document.documentElement.classList.toggle('dark',dark);
+  const b=document.getElementById('themeBtn'); if(b) b.textContent = dark ? '☀' : '☾';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', dark ? '#191816' : '#f5f5f3');
+}
+function toggleTheme(){
+  applyTheme(!document.documentElement.classList.contains('dark'));
+  renderCut(); // recolor SVGs for the new theme
+  saveState();
+}
+
+// ---------- persistence (remembers everything across reloads once deployed;
+// silently no-ops in sandboxes where storage is blocked) ----------
+const STORE_KEY='cutplanner:v1';
+function gv(id){ const e=document.getElementById(id); return e?e.value:''; }
+function sv(id,v){ const e=document.getElementById(id); if(e&&v!==undefined&&v!==null&&v!=='') e.value=v; }
+function saveState(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      parts,
+      stock:{len:gv('stockLen'),wid:gv('stockWid'),thk:gv('stockThk'),kerf:gv('kerf'),pb:gv('priceBoard'),pbf:gv('priceBf')},
+      theme:document.documentElement.classList.contains('dark')?'dark':'light',
+      mode:MODE, sig:layoutSig, bought:[...boughtBoards], cut:[...cutPieces]
+    }));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY); if(!raw) return;
+    const st=JSON.parse(raw);
+    if(Array.isArray(st.parts)&&st.parts.length) parts=st.parts;
+    if(st.stock){ sv('stockLen',st.stock.len); sv('stockWid',st.stock.wid); sv('stockThk',st.stock.thk); sv('kerf',st.stock.kerf); sv('priceBoard',st.stock.pb); sv('priceBf',st.stock.pbf); }
+    if(st.theme==='dark') applyTheme(true);
+    if(st.mode) MODE=st.mode;
+    if(st.sig) layoutSig=st.sig;
+    if(Array.isArray(st.bought)) boughtBoards=new Set(st.bought);
+    if(Array.isArray(st.cut)) cutPieces=new Set(st.cut);
+  }catch(e){}
+}
+function themeColors(){
+  const dark=document.documentElement.classList.contains('dark');
+  return dark
+    ? {board:'#2b2925',boardStroke:'#45423b',text:'#f0efec',muted:'#a5a29b',grid:'#524e46',fillA:0.24,offcut:'#8a9a6f'}
+    : {board:'#ffffff',boardStroke:'#d8d5cf',text:'#22201c',muted:'#6f6c65',grid:'#d3d0c8',fillA:0.13,offcut:'#5f7048'};
+}
+
+// ---------- packer (grain runs along stock length / x-axis) ----------
+function packParts(parts, stock, kerf){
+  let instances=[];
+  parts.forEach((p,pi)=>{ for(let i=0;i<p.qty;i++) instances.push({partIndex:pi,label:p.label,length:p.length,width:p.width,grainLock:p.grainLock,instNum:i+1,instTotal:p.qty}); });
+  instances.sort((a,b)=>{const ma=Math.max(a.length,a.width),mb=Math.max(b.length,b.width);if(Math.abs(mb-ma)>1e-9)return mb-ma;return b.length*b.width-a.length*a.width;});
+  const boards=[],errors=[],EPS=1e-6;
+  const options=inst=>{const o=[{fw:inst.length,fh:inst.width,grainAligned:true}];if(!inst.grainLock)o.push({fw:inst.width,fh:inst.length,grainAligned:false});return o;};
+  const fitsStock=inst=>options(inst).some(o=>o.fw<=stock.length+EPS&&o.fh<=stock.width+EPS);
+  function newBoard(){const b={freeRects:[{x:0,y:0,w:stock.length,h:stock.width}],placements:[]};boards.push(b);return b;}
+  function splitRect(r,fw,fh){
+    const cw=Math.min(fw+kerf,r.w),ch=Math.min(fh+kerf,r.h);
+    const horiz=[{x:r.x+cw,y:r.y,w:r.w-cw,h:ch},{x:r.x,y:r.y+ch,w:r.w,h:r.h-ch}];
+    const vert=[{x:r.x+cw,y:r.y,w:r.w-cw,h:r.h},{x:r.x,y:r.y+ch,w:cw,h:r.h-ch}];
+    const maxA=s=>Math.max(...s.map(k=>Math.max(0,k.w)*Math.max(0,k.h)));
+    return (maxA(horiz)>=maxA(vert)?horiz:vert).filter(k=>k.w>EPS&&k.h>EPS);
+  }
+  function commit(sel,inst){const{b,ri,r,opt}=sel;b.placements.push({label:inst.label,partIndex:inst.partIndex,x:r.x,y:r.y,w:opt.fw,h:opt.fh,grainAligned:opt.grainAligned,instNum:inst.instNum,instTotal:inst.instTotal});b.freeRects.splice(ri,1,...splitRect(r,opt.fw,opt.fh));}
+  function place(inst){
+    let best=null;
+    for(const b of boards) b.freeRects.forEach((r,ri)=>{for(const opt of options(inst)) if(opt.fw<=r.w+EPS&&opt.fh<=r.h+EPS){const lo=r.w*r.h-opt.fw*opt.fh;if(!best||lo<best.leftover)best={b,ri,r,opt,leftover:lo};}});
+    if(!best){const b=newBoard();const r=b.freeRects[0];for(const opt of options(inst))if(opt.fw<=r.w+EPS&&opt.fh<=r.h+EPS){commit({b,ri:0,r,opt},inst);return;}return;}
+    commit(best,inst);
+  }
+  for(const inst of instances){ if(!fitsStock(inst)){errors.push(inst);continue;} place(inst); }
+  return {boards,errors};
+}
+
+// ---------- part colors ----------
+const PART_COLORS=['#c0492b','#5f7048','#c98a2b','#4a6d7c','#8a5a7a','#a9713a','#3f7d6e','#7a6cae'];
+const colorFor=i=>PART_COLORS[i%PART_COLORS.length];
+function letterFor(i){ // 0->A, 25->Z, 26->AA ...
+  let s=''; i=i+1;
+  while(i>0){ const r=(i-1)%26; s=String.fromCharCode(65+r)+s; i=Math.floor((i-1)/26); }
+  return s;
+}
+function tint(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function fmt(n,d=2){ return (Math.round(n*10**d)/10**d).toLocaleString(undefined,{maximumFractionDigits:d}); }
+
+// ---------- parts list ----------
+function renderParts(){
+  const el=document.getElementById('partsList');
+  el.innerHTML='';
+  parts.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.className='part-row';
+    row.innerHTML=`
+      <div class="field p-label"><label>Part name</label><input type="text" value="${p.label.replace(/"/g,'&quot;')}" oninput="upd(${i},'label',this.value,true)"></div>
+      <div class="field"><label>Length (in)</label><input class="tnum" type="number" step="0.25" value="${p.length}" oninput="upd(${i},'length',this.value)"></div>
+      <div class="field"><label>Width (in)</label><input class="tnum" type="number" step="0.25" value="${p.width}" oninput="upd(${i},'width',this.value)"></div>
+      <div class="field"><label>Qty</label><input class="tnum" type="number" step="1" min="1" value="${p.qty}" oninput="upd(${i},'qty',this.value)"></div>
+      <div class="gwrap"><label>Grain</label><button class="gbtn ${p.grainLock?'on':''}" title="${p.grainLock?'Grain locked — will not rotate':'Free — may rotate to pack tighter'}" onclick="toggleGrain(${i})">${p.grainLock?'🔒':'↻'}</button></div>
+      <button class="del" title="Remove" onclick="removePart(${i})">✕</button>`;
+    el.appendChild(row);
+  });
+}
+function upd(i,k,v,isText){ parts[i][k]= isText? v : parseFloat(v)||0; recompute(false); }
+function toggleGrain(i){ parts[i].grainLock=!parts[i].grainLock; renderParts(); recompute(); }
+function addPart(){ parts.push({label:'New part',length:6,width:4,qty:1,grainLock:true}); renderParts(); recompute(); }
+function removePart(i){ parts.splice(i,1); renderParts(); recompute(); }
+
+function readStock(){
+  const num=id=>parseFloat(document.getElementById(id).value)||0;
+  return {length:num('stockLen'),width:num('stockWid'),thickness:num('stockThk'),kerf:num('kerf'),priceBoard:num('priceBoard'),priceBf:num('priceBf')};
+}
+
+let LAST=null;
+let boughtBoards=new Set(), cutPieces=new Set(), layoutSig='';
+function recompute(rerenderParts){
+  if(rerenderParts) renderParts();
+  const s=readStock();
+  const valid=parts.filter(p=>p.length>0&&p.width>0&&p.qty>0);
+  const res=(s.length>0&&s.width>0&&valid.length>0)?packParts(valid,{length:s.length,width:s.width},s.kerf):{boards:[],errors:[]};
+  // reset check-off progress only when the real layout changes (not on price/theme)
+  const sig=JSON.stringify(valid.map(p=>[p.label,p.length,p.width,p.qty,p.grainLock]))+`|${s.length}x${s.width}x${s.thickness}|k${s.kerf}`;
+  if(sig!==layoutSig){ boughtBoards.clear(); cutPieces.clear(); layoutSig=sig; }
+  LAST={s,res,valid};
+  renderBuy(); renderCut(); saveState();
+}
+function toggleBought(i){ boughtBoards.has(i)?boughtBoards.delete(i):boughtBoards.add(i); renderBuy(); saveState(); }
+function toggleCut(key){ cutPieces.has(key)?cutPieces.delete(key):cutPieces.add(key); renderCut(); saveState(); }
+
+function renderBuy(){
+  const {s,res,valid}=LAST;
+  const el=document.getElementById('view-buy');
+  if(!valid.length||!s.length||!s.width){ el.innerHTML=`<div class="empty">Add stock and at least one part in Setup to see the buy list.</div>`; return; }
+  const boards=res.boards.length;
+  const stockBf=boards*(s.thickness*s.width*s.length)/144;
+  const partsBf=valid.reduce((a,p)=>a+(s.thickness*p.width*p.length*p.qty)/144,0);
+  const waste=stockBf>0?(1-partsBf/stockBf)*100:0;
+  let cost=null,costHow='';
+  if(s.priceBoard>0){cost=boards*s.priceBoard;costHow=`${boards} × $${fmt(s.priceBoard)}/board`;}
+  else if(s.priceBf>0){cost=stockBf*s.priceBf;costHow=`${fmt(stockBf,1)} bf × $${fmt(s.priceBf)}/bf`;}
+  let warn='';
+  if(res.errors.length){
+    const names=[...new Set(res.errors.map(e=>`${e.label} (${fmt(e.length,2)}×${fmt(e.width,2)})`))];
+    warn=`<div class="warn-card"><b>Won't fit this board</b>${names.join(', ')} ${res.errors.length>1?'are':'is'} bigger than a ${fmt(s.length)}×${fmt(s.width)} board. Buy longer or wider stock, or split the part.</div>`;
+  }
+  let buyChecklist=`<div class="sec-label" style="margin-top:24px;">Shopping checklist</div>
+    <div class="checklist-head">${[...boughtBoards].filter(i=>i<boards).length} of ${boards} grabbed</div>`;
+  for(let i=0;i<boards;i++){
+    const done=boughtBoards.has(i);
+    buyChecklist+=`<label class="checkrow ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="toggleBought(${i})"><span class="crow-name">Board ${i+1} <span class="crow-dim">${fmt(s.length)}″ × ${fmt(s.width)}″ × ${fmt(s.thickness,3)}″</span></span></label>`;
+  }
+  el.innerHTML=`
+    ${warn}
+    <div class="buy-big">
+      <div class="cap">Buy this many</div>
+      <div class="big tnum">${boards}</div>
+      <div class="bigsub tnum">${boards===1?'board':'boards'} at ${fmt(s.length)}″ × ${fmt(s.width)}″ × ${fmt(s.thickness,3)}″</div>
+    </div>
+    <div class="buyline">Grab <b>${boards} ${boards===1?'board':'boards'}</b> — ${fmt(s.length)} in long, ${fmt(s.width)} in wide, ${fmt(s.thickness,3)} in thick.</div>
+    <div class="statgrid">
+      <div class="statbox"><div class="l">Board feet to buy</div><div class="n tnum">${fmt(stockBf,1)}<span class="u"> bf</span></div></div>
+      <div class="statbox good"><div class="l">Board feet you use</div><div class="n tnum">${fmt(partsBf,1)}<span class="u"> bf</span></div></div>
+      <div class="statbox ${waste>40?'warn':''}"><div class="l">Waste / offcut</div><div class="n tnum">${fmt(waste,0)}<span class="u"> %</span></div></div>
+      ${cost!==null?`<div class="statbox accent"><div class="l">Est. cost</div><div class="n tnum">$${fmt(cost,2)}</div><div class="u" style="margin-top:4px;">${costHow}</div></div>`:''}
+    </div>
+    <p class="note tnum">Total lumber run: ${fmt(boards*s.length)} in across ${boards} ${boards===1?'board':'boards'}. Add a price above to see cost.</p>
+    ${buyChecklist}`;
+}
+
+function renderCut(){
+  if(!LAST) return;
+  const {s,res,valid}=LAST;
+  const el=document.getElementById('view-cut');
+  if(!valid.length||!res.boards.length){ const em=`<div class="empty">Nothing to lay out yet. Add stock and parts, then hit Calculate.</div>`; el.innerHTML=em; const pv=document.getElementById('setupPreview'); if(pv) pv.innerHTML=''; return; }
+  const tc=themeColors();
+  const legend=valid.map((p,i)=>`<div class="legchip"><span class="letbadge" style="background:${colorFor(i)}">${letterFor(i)}</span>${p.label} <span style="color:${tc.muted}">· ×${p.qty}</span></div>`).join('');
+  const header=`<div class="sec-label" style="margin-top:4px;">Cut map</div><div class="legend">${legend}</div>`;
+  let html=header, htmlPrev=header;
+
+  res.boards.forEach((b,bi)=>{
+    const PAD=14, targetW=720;
+    let ppi=(targetW-PAD*2)/s.length;
+    if(s.width*ppi<74) ppi=74/s.width;
+    const bw=s.length*ppi+PAD*2, bh=s.width*ppi+PAD*2;
+    let rects='', rectsPlain='';
+    b.placements.forEach((pl,pi)=>{
+      const key=`${bi}-${pi}`, done=cutPieces.has(key);
+      const c=colorFor(pl.partIndex);
+      const x=PAD+pl.x*ppi,y=PAD+pl.y*ppi,w=pl.w*ppi,h=pl.h*ppi,cx=x+w/2,cy=y+h/2;
+      let arrow;
+      if(pl.grainAligned){
+        const ax=Math.min(w*0.34,26);
+        arrow=`<line x1="${cx-ax}" y1="${cy}" x2="${cx+ax}" y2="${cy}" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+               <polyline points="${cx+ax-5},${cy-3} ${cx+ax},${cy} ${cx+ax-5},${cy+3}" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+               <polyline points="${cx-ax+5},${cy-3} ${cx-ax},${cy} ${cx-ax+5},${cy+3}" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>`;
+      }else{
+        const ay=Math.min(h*0.34,26);
+        arrow=`<line x1="${cx}" y1="${cy-ay}" x2="${cx}" y2="${cy+ay}" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+               <polyline points="${cx-3},${cy+ay-5} ${cx},${cy+ay} ${cx+3},${cy+ay-5}" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>
+               <polyline points="${cx-3},${cy-ay+5} ${cx},${cy-ay} ${cx+3},${cy-ay+5}" fill="none" stroke="${c}" stroke-width="1.4" opacity="0.6"/>`;
+      }
+      const tag=letterFor(pl.partIndex); // same letter for every piece of this part
+      const dims=`${fmt(pl.w,2)}×${fmt(pl.h,2)}`;
+      const showText=w>34&&h>26;
+      const label=showText
+        ? `<text x="${cx}" y="${cy-3}" text-anchor="middle" font-family="Karla,sans-serif" font-size="15" font-weight="700" fill="${tc.text}">${tag}</text>
+           <text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="Karla,sans-serif" font-size="10.5" fill="${tc.muted}">${dims}</text>`
+        : `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Karla,sans-serif" font-size="12" font-weight="700" fill="${tc.text}">${tag}</text>`;
+      const doneMark = done
+        ? `<circle cx="${x+w-9}" cy="${y+9}" r="7.5" fill="${tc.offcut}"/><path d="M ${x+w-12.5} ${y+9} l 2.2 2.6 l 4 -5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`
+        : '';
+      rects+=`<g style="cursor:pointer" onclick="toggleCut('${key}')"><g opacity="${done?0.34:1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${tint(c,tc.fillA)}" stroke="${c}" stroke-width="1.3"/>${arrow}${label}</g>${doneMark}</g>`;
+      rectsPlain+=`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${tint(c,tc.fillA)}" stroke="${c}" stroke-width="1.3"/>${arrow}${label}</g>`;
+    });
+    const offs=b.freeRects.filter(r=>r.w>=2&&r.h>=2).sort((a,b2)=>b2.w*b2.h-a.w*a.h).slice(0,3);
+    let offRects='';
+    offs.forEach(r=>{offRects+=`<rect x="${PAD+r.x*ppi}" y="${PAD+r.y*ppi}" width="${r.w*ppi}" height="${r.h*ppi}" fill="none" stroke="${tc.offcut}" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>`;});
+    const offText=offs.length?`<div class="offcut-note"><b>Usable offcuts</b> (dashed): ${offs.map(r=>`${fmt(r.w,1)}×${fmt(r.h,1)}`).join(' · ')}. Worth keeping.</div>`:'';
+    const grid=Array.from({length:Math.floor(s.length/12)},(_,k)=>`<line x1="${PAD+(k+1)*12*ppi}" y1="${PAD}" x2="${PAD+(k+1)*12*ppi}" y2="${PAD+s.width*ppi}" stroke="${tc.grid}" stroke-width="0.5" stroke-dasharray="2 4"/>`).join('');
+    const used=b.placements.length;
+    const doneCount=b.placements.filter((pl,pi)=>cutPieces.has(`${bi}-${pi}`)).length;
+    const cutRows=b.placements.map((pl,pi)=>{
+      const key=`${bi}-${pi}`, done=cutPieces.has(key), c=colorFor(pl.partIndex);
+      return `<label class="checkrow ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="toggleCut('${key}')"><span class="letbadge sm" style="background:${c}">${letterFor(pl.partIndex)}</span><span class="crow-name">${pl.label} <span class="crow-dim">${fmt(pl.w,2)}″ × ${fmt(pl.h,2)}″</span></span></label>`;
+    }).join('');
+    const cutlist=`<div class="checklist-head" style="margin-top:15px;">Cuts on this board · ${doneCount} of ${used} done</div>${cutRows}`;
+    const boardHead=`<div class="board-head"><h3>Board ${bi+1}</h3><span class="meta tnum">${used} ${used===1?'piece':'pieces'} · ${fmt(s.length)}″ × ${fmt(s.width)}″ · grain runs left→right</span></div>`;
+    const boardBase=`<rect x="${PAD}" y="${PAD}" width="${s.length*ppi}" height="${s.width*ppi}" rx="4" fill="${tc.board}" stroke="${tc.boardStroke}" stroke-width="1.6"/><g>${grid}</g>${offRects}`;
+    const svgFull=`<svg width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}">${boardBase}${rects}</svg>`;
+    const svgPlain=`<svg width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}">${boardBase}${rectsPlain}</svg>`;
+    html+=`
+      <div class="board-wrap">
+        ${boardHead}
+        <div class="svg-scroll">${svgFull}</div>
+        <div class="grain-key"><span>Faint lines = 1 ft marks</span><span>↔ / ↕ = grain direction per piece</span><span>tap a piece to check it off</span></div>
+        ${offText}
+        ${cutlist}
+      </div>`;
+    htmlPrev+=`
+      <div class="board-wrap">
+        ${boardHead}
+        <div class="svg-scroll">${svgPlain}</div>
+        <div class="grain-key"><span>Faint lines = 1 ft marks</span><span>↔ / ↕ = grain direction per piece</span></div>
+        ${offText}
+      </div>`;
+  });
+  el.innerHTML=html;
+  const prev=document.getElementById('setupPreview');
+  if(prev) prev.innerHTML=htmlPrev;
+}
+
+function submitPlan(){
+  recompute(true);
+  const prev=document.getElementById('setupPreview');
+  if(prev && prev.innerHTML.trim()){
+    prev.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+// ---------- modes ----------
+let MODE='pick';
+function setMode(m){
+  MODE=m;
+  const rec=(m==='recommend');
+  document.getElementById('mode-pick').classList.toggle('active',!rec);
+  document.getElementById('mode-rec').classList.toggle('active',rec);
+  document.getElementById('stockDims').style.display=rec?'none':'';
+  document.getElementById('recOptions').style.display=rec?'':'none';
+  document.getElementById('priceBoardField').style.display=rec?'none':'';
+  document.getElementById('thkHint').style.display=rec?'':'none';
+  document.getElementById('stockLabel').textContent=rec?'Material & blade':"The board you'll buy";
+  document.getElementById('submitBtn').textContent=rec?'Find the best board':'Calculate cuts';
+  document.getElementById('recResults').innerHTML='';
+  if(rec){ const pv=document.getElementById('setupPreview'); if(pv) pv.innerHTML=''; }
+  else { recompute(); }
+}
+function onSubmit(){ MODE==='recommend' ? recommendBoards() : submitPlan(); }
+
+// ---------- board catalog (typical Home Depot / Lowe's stock, dressed sizes) ----------
+const THKS=[0.125,0.25,0.5,0.75];
+function fracName(t){return ({0.125:'1/8 in',0.25:'1/4 in',0.5:'1/2 in',0.75:'3/4 in'})[t]||(t+' in');}
+function nearestThk(t){return THKS.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,THKS[0]);}
+function buildCatalog(){
+  const cat=[]; const P=(name,family,thk,w,l)=>cat.push({name,family,thk,w,l});
+  const swW=[[2,1.5],[3,2.5],[4,3.5],[6,5.5],[8,7.25],[10,9.25],[12,11.25]];
+  [2,3,4,6,8].forEach(ft=>swW.forEach(([n,a])=>P(`1×${n} × ${ft} ft common board`,'soft',0.75,a,ft*12)));
+  const hwW=[[2,1.5],[3,2.5],[4,3.5],[6,5.5],[8,7.25]];
+  [2,3,4,6].forEach(ft=>hwW.forEach(([n,a])=>P(`1×${n} × ${ft} ft hardwood board`,'hard',0.75,a,ft*12)));
+  [0.25,0.5].forEach(t=>[2,3,4,6].forEach(w=>[2,3,4].forEach(ft=>P(`${fracName(t)} × ${w} in × ${ft} ft hardwood board`,'hard',t,w,ft*12))));
+  const pan=[[24,24,'2×2'],[24,48,'2×4'],[48,48,'4×4'],[48,96,'4×8']];
+  [0.25,0.5,0.75].forEach(t=>pan.forEach(([w,l,nm])=>P(`${fracName(t)} ${nm} ft plywood panel`,'ply',t,w,l)));
+  [[24,24,'2×2'],[24,48,'2×4']].forEach(([w,l,nm])=>P(`1/8 in ${nm} ft panel`,'ply',0.125,w,l));
+  return cat;
+}
+function recommendBoards(){
+  renderParts();
+  const s=readStock();
+  const valid=parts.filter(p=>p.length>0&&p.width>0&&p.qty>0);
+  const fams=[...document.querySelectorAll('.famChk:checked')].map(c=>c.value);
+  const target=nearestThk(s.thickness||0.75);
+  const el=document.getElementById('recResults');
+  if(!valid.length){ el.innerHTML=`<div class="rec-empty">Add at least one part above, then find a board.</div>`; return; }
+  if(!fams.length){ el.innerHTML=`<div class="rec-empty">Pick at least one material to consider.</div>`; return; }
+  const partsArea=valid.reduce((a,p)=>a+p.length*p.width*p.qty,0);
+  const results=[];
+  buildCatalog().filter(c=>Math.abs(c.thk-target)<1e-6&&fams.includes(c.family)).forEach(c=>{
+    const res=packParts(valid,{length:c.l,width:c.w},s.kerf);
+    if(res.errors.length) return;
+    const boards=res.boards.length, areaBought=boards*c.w*c.l;
+    results.push({c,boards,areaBought,waste:(1-partsArea/areaBought)*100,bf:boards*(c.thk*c.w*c.l)/144});
+  });
+  results.sort((a,b)=> a.areaBought-b.areaBought || a.boards-b.boards || a.waste-b.waste);
+  renderRecs(results.slice(0,6),target,s);
+}
+function renderRecs(list,target,s){
+  const el=document.getElementById('recResults');
+  if(!list.length){ el.innerHTML=`<div class="rec-empty">Nothing at ${fracName(target)} thick fits every piece. A part may be larger than a 4×8 sheet — try a different thickness or add a material.</div>`; return; }
+  let html=`<div class="sec-label" style="margin-top:4px;">Best boards to buy</div>`;
+  list.forEach((r,i)=>{
+    const cost=s.priceBf>0?` · ~$${fmt(r.bf*s.priceBf,2)} est.`:'';
+    html+=`<div class="rec-card ${i===0?'best':''}">
+      ${i===0?'<span class="rec-badge">Best pick</span>':''}
+      <div class="rec-name">${r.boards>1?r.boards+' × ':''}${r.c.name}</div>
+      <div class="rec-sub">${fmt(r.c.w,2)}″ × ${fmt(r.c.l,2)}″ each · ${fracName(r.c.thk)} thick${cost}</div>
+      <div class="rec-stats">
+        <div class="rec-stat"><b>${r.boards}</b>${r.boards===1?'board':'boards'}</div>
+        <div class="rec-stat"><b>${fmt(r.bf,1)}</b>board feet</div>
+        <div class="rec-stat"><b>${fmt(r.waste,0)}%</b>waste</div>
+      </div>
+      <button class="rec-use" onclick="useStock(${r.c.l},${r.c.w},${r.c.thk})">Use this board →</button>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+function useStock(len,wid,thk){
+  document.getElementById('stockLen').value=len;
+  document.getElementById('stockWid').value=wid;
+  document.getElementById('stockThk').value=thk;
+  setMode('pick');
+  const pv=document.getElementById('setupPreview');
+  if(pv&&pv.innerHTML.trim()) pv.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function switchView(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// init — light mode is the default; restore saved session if there is one
+loadState();
+renderParts();
+setMode(MODE || 'pick');
+recompute(false);
+
+// register service worker for offline use (no-op in preview sandboxes)
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
